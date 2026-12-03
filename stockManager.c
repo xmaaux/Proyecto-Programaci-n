@@ -33,6 +33,8 @@ void buscarProducto(Producto productos[], int n);
 void actualizarProducto(Producto productos[], int n);
 void eliminarProducto(Producto productos[], int *n);
 
+
+/* funcionamiento (Aldo) agreage una parte de vresgistrar ventas , reporte de ventas  */
 void menu() {
     printf("\n===== STOCK MANAGER =====\n");
     printf("1. Registrar producto\n");
