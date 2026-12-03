@@ -32,3 +32,20 @@ void consultarProductos(Producto productos[], int n);
 void buscarProducto(Producto productos[], int n);
 void actualizarProducto(Producto productos[], int n);
 void eliminarProducto(Producto productos[], int *n);
+
+void menu() {
+    printf("\n===== STOCK MANAGER =====\n");
+    printf("1. Registrar producto\n");
+    printf("2. Consultar productos\n");
+    printf("3. Buscar producto\n");
+    printf("4. Actualizar producto\n");
+    printf("5. Eliminar producto\n");
+    printf("6. Registrar venta\n");
+    printf("7. Reportes de ventas\n");
+    printf("0. Salir\n");
+    printf("Seleccione una opcion: ");
+}
+int main() {
+    menu();
+    return 0;
+}
