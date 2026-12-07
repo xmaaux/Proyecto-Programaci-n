@@ -3,6 +3,7 @@
 #include <string.h>
 #include <errno.h>
 #include <math.h>
+#include <float.h>
 
 #define MAX 100
 #define DIAS 7
@@ -505,6 +506,183 @@ int menuEliminar(Producto productos[], int *n) {
     return 1;
 }
 
+/* PARTE 3 - ALDO */
+
+/* Ordenamiento por precio */
+void ordenarPorPrecio(Producto a[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - 1 - i; j++) {
+            if (a[j].precio > a[j + 1].precio) {
+                Producto temp = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = temp;
+            }
+        }
+    }
+}
+/* Ordenamiento por nombre */
+void ordenarPorNombre(Producto a[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        int menor = i;
+
+        for (int j = i + 1; j < n; j++) {
+            if (strcmp(a[j].nombre, a[menor].nombre) < 0) {
+                menor = j;
+            }
+        }
+
+        Producto temp = a[i];
+        a[i] = a[menor];
+        a[menor] = temp;
+    }
+}
+/* Ordenamiento por existencias */
+void ordenarPorExistencias(Producto a[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - 1 - i; j++) {
+            if (a[j].existencias > a[j + 1].existencias) {
+                Producto temp = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = temp;
+            }
+        }
+    }
+}
+/* Menu de ordenamiento */
+int ordenarProductos(Producto a[], int n) {
+    int opcion;
+
+    if (n == 0) {
+        printf("Inventario vacio.\n");
+        return 0;
+    }
+
+    printf("\n1. Ordenar por precio\n");
+    printf("2. Ordenar por nombre\n");
+    printf("3. Ordenar por existencias\n");
+
+    if (leerEntero("Seleccione una opcion: ", 1, 3, &opcion) != 1) {
+        printf("Opcion invalida.\n");
+        return 0;
+    }
+
+    switch (opcion) {
+        case 1:
+            ordenarPorPrecio(a, n);
+            break;
+
+        case 2:
+            ordenarPorNombre(a, n);
+            break;
+
+        case 3:
+            ordenarPorExistencias(a, n);
+            break;
+    }
+
+    listarProductos(a, n);
+    return 1;
+}
+/* Descontar existencias */
+int descontarStock(Producto *p, int cantidad) {
+    if (p == NULL || cantidad <= 0 || cantidad > p->existencias) {
+        return 0;
+    }
+
+    p->existencias -= cantidad;
+    return 1;
+}
+/* Validar fecha de venta */
+int fechaValida(const char *fecha) {
+    int anio, mes, dia;
+    int dias[] = {31, 28, 31, 30, 31, 30,
+                  31, 31, 30, 31, 30, 31};
+
+    if (strlen(fecha) != 10 || fecha[4] != '-' || fecha[7] != '-') {
+        return 0;
+    }
+
+    for (int i = 0; i < 10; i++) {
+        if (i != 4 && i != 7 &&
+            (fecha[i] < '0' || fecha[i] > '9')) {
+            return 0;
+        }
+    }
+
+    if (sscanf(fecha, "%d-%d-%d", &anio, &mes, &dia) != 3) {
+        return 0;
+    }
+
+    if (anio < 1 || mes < 1 || mes > 12) {
+        return 0;
+    }
+
+    if (anio % 400 == 0 || (anio % 4 == 0 && anio % 100 != 0)) {
+        dias[1] = 29;
+    }
+
+    return dia >= 1 && dia <= dias[mes - 1];
+}
+/* Registro de ventas */
+int registrarVenta(Producto a[], int n, Venta *v) {
+    int indice;
+    char fecha[64];
+
+    if (n == 0) {
+        printf("Inventario vacio.\n");
+        return 0;
+    }
+
+    if (leerEntero("Codigo: ", 1, 2147483647, &v->codigo) != 1) {
+        return 0;
+    }
+
+    indice = buscarProducto(a, n, v->codigo);
+
+    if (indice < 0) {
+        printf("Producto no encontrado.\n");
+        return 0;
+    }
+
+    if (a[indice].existencias <= 0) {
+        printf("Producto agotado.\n");
+        return 0;
+    }
+
+    if (leerEntero("Cantidad: ", 1, a[indice].existencias,
+                   &v->cantidad) != 1) {
+        printf("Cantidad invalida.\n");
+        return 0;
+    }
+
+    if (!leerLinea("Fecha (AAAA-MM-DD): ", fecha, sizeof fecha)
+        || !fechaValida(fecha)) {
+        printf("Fecha invalida.\n");
+        return 0;
+    }
+
+    strcpy(v->fecha, fecha);
+    strcpy(v->categoria, a[indice].categoria);
+
+    double importe = (double)a[indice].precio * v->cantidad;
+
+    if (importe > FLT_MAX) {
+        printf("Importe fuera de rango.\n");
+        return 0;
+    }
+
+    v->importe = (float)importe;
+
+    if (!descontarStock(&a[indice], v->cantidad)) {
+        return 0;
+    }
+
+    printf("Importe total: $%.2f\n", v->importe);
+
+    return 1;
+}
+
+/* FIN ALDO */
 static void mostrarMenu(void) {
     printf("\nTienda los Pa'\n");
     printf("1. Registrar producto\n");
