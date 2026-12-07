@@ -24,7 +24,6 @@ typedef struct {
 char fecha[11];
 } Venta;
 
-/* Prototipos de la parte 2 */
 int leerLinea(const char *mensaje, char *destino, size_t tam);
 int leerEntero(const char *mensaje, int minimo, int maximo, int *valor);
 int leerPrecio(const char *mensaje, float *valor);
@@ -45,7 +44,6 @@ static void mostrarProducto(const Producto *p);
 static int confirmar(const char *mensaje);
 static void mostrarMenu(void);
 
-/* Lee una linea completa y descarta caracteres sobrantes. */
 int leerLinea(const char *mensaje, char *destino, size_t tam) {
     size_t longitud;
     int c;
@@ -66,14 +64,12 @@ int leerLinea(const char *mensaje, char *destino, size_t tam) {
         destino[longitud - 1] = '\0';
     } else {
         while ((c = getchar()) != '\n' && c != EOF) {
-            /* Descarta el resto de la linea. */
         }
     }
 
     return 1;
 }
 
-/* Devuelve 1 si el entero es valido y 0 si no lo es; -1 indica EOF. */
 int leerEntero(const char *mensaje, int minimo, int maximo, int *valor) {
     char linea[64];
     char *fin;
@@ -95,7 +91,6 @@ int leerEntero(const char *mensaje, int minimo, int maximo, int *valor) {
     return 1;
 }
 
-/* Lee precios positivos y finitos. */
 int leerPrecio(const char *mensaje, float *valor) {
     char linea[64];
     char *fin;
@@ -117,7 +112,6 @@ int leerPrecio(const char *mensaje, float *valor) {
     return 1;
 }
 
-/* Busca por codigo y devuelve el indice o -1 si no existe. */
 int buscarProducto(const Producto productos[], int n, int codigo) {
     int i;
 
@@ -130,7 +124,6 @@ int buscarProducto(const Producto productos[], int n, int codigo) {
     return -1;
 }
 
-/* Busca por nombre exacto y devuelve el indice o -1. */
 int buscarPorNombre(const Producto productos[], int n, const char *nombre) {
     int i;
 
@@ -143,11 +136,6 @@ int buscarPorNombre(const Producto productos[], int n, const char *nombre) {
     return -1;
 }
 
-/*
- * Evita reutilizar codigos que ya aparecen en ventas.txt.
- * Formato esperado: fecha;codigo;categoria;cantidad;importe
- * Si el archivo aun no existe, se considera que no hay ventas previas.
- */
 int codigoEnHistorial(int codigo) {
     FILE *archivo;
     char linea[160];
@@ -300,7 +288,6 @@ void listarProductos(const Producto productos[], int n) {
     printf("\nTotal de productos activos: %d\n", n);
 }
 
-/* 3. BUSCAR POR CODIGO O POR NOMBRE */
 void menuBuscar(const Producto productos[], int n) {
     int opcion;
     int codigo;
@@ -313,7 +300,7 @@ printf("\nNo hay productos registrados.\n");
         return;
     }
 
-    printf("\n--- BUSCAR PRODUCTO ---\n");
+    printf("\n¿Cómo quieres buscar tu producto?\n");
     printf("1. Buscar por codigo\n");
     printf("2. Buscar por nombre\n");
 
@@ -349,7 +336,6 @@ printf("\nNo hay productos registrados.\n");
     }
 }
 
-/* 4. ACTUALIZAR DATOS SIN MODIFICAR EL CODIGO */
 int menuActualizar(Producto productos[], int n) {
     int codigo;
     int indice;
@@ -439,7 +425,6 @@ int menuActualizar(Producto productos[], int n) {
             return 0;
     }
 
-    /* Solo se reemplaza el registro despues de validar el nuevo dato. */
     productos[indice] = temporal;
     printf("\nProducto actualizado correctamente.\n");
     return 1;
@@ -458,7 +443,6 @@ static int confirmar(const char *mensaje) {
            strcmp(respuesta, "SI") == 0;
 }
 
-/* Elimina y compacta el arreglo; el historial de ventas no se toca. */
 int eliminarProducto(Producto productos[], int *n, int codigo) {
     int indice;
     int i;
@@ -480,7 +464,6 @@ return 0;
     return 1;
 }
 
-/* 5. ELIMINAR CON CONFIRMACION */
 int menuEliminar(Producto productos[], int *n) {
     int codigo;
     int indice;
@@ -523,14 +506,13 @@ int menuEliminar(Producto productos[], int *n) {
 }
 
 static void mostrarMenu(void) {
-    printf("\n========== STOCK MANAGER - TIENDA DE ABARROTES ==========\n");
+    printf("\nTienda los Pa'\n");
     printf("1. Registrar producto\n");
     printf("2. Consultar productos\n");
     printf("3. Buscar producto\n");
     printf("4. Actualizar producto\n");
     printf("5. Eliminar producto\n");
     printf("0. Salir\n");
-    printf("=========================================================\n");
 }
 
 int main(void) {
